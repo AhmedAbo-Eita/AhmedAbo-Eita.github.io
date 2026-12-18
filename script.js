@@ -4,9 +4,16 @@ let portfolioData = null;
 // ===== THEME & COLOR CACHING & TYPOGRAPHY MANAGER =====
 const THEME_PRESETS = [
   {
+    id: "astra",
+    name: "Astra Space",
+    desc: "Pure space black, starlight white & cobalt blue — default",
+    dark: { accent: "#539AF8", accent2: "#A4CDFB", bg: "#000000", bgElevated: "#0B0B0C", surface: "#111111", text: "#FFFFFF" },
+    light: { accent: "#173E76", accent2: "#2C67C5", bg: "#FFFFFF", bgElevated: "#F7F8FA", surface: "#F5F6F8", text: "#0A0A0A" }
+  },
+  {
     id: "terracotta",
     name: "Terracotta Studio",
-    desc: "Neo-brutalist parchment, charcoal & copper — default",
+    desc: "Warm terracotta & charcoal",
     dark: { accent: "#D97757", accent2: "#E5984B", bg: "#141413", bgElevated: "#1C1C1A", surface: "#1C1C1A", text: "#FAF9F5" },
     light: { accent: "#D97757", accent2: "#E5984B", bg: "#FAF9F5", bgElevated: "#FFFFFF", surface: "#FFFFFF", text: "#141413" }
   },
@@ -55,6 +62,7 @@ const THEME_PRESETS = [
 ];
 
 const GOOGLE_FONTS_HEADING = [
+  { name: "Inter", family: "'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif" },
   { name: "Space Grotesk", family: "'Space Grotesk', ui-sans-serif, system-ui, sans-serif" },
   { name: "Sora", family: "'Sora', sans-serif" },
   { name: "Syne", family: "'Syne', sans-serif" },
@@ -64,8 +72,8 @@ const GOOGLE_FONTS_HEADING = [
 ];
 
 const GOOGLE_FONTS_BODY = [
+  { name: "Inter", family: "'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif" },
   { name: "Space Grotesk", family: "'Space Grotesk', ui-sans-serif, system-ui, sans-serif" },
-  { name: "Inter", family: "'Inter', system-ui, -apple-system, sans-serif" },
   { name: "Plus Jakarta Sans", family: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" },
   { name: "Instrument Sans", family: "'Instrument Sans', sans-serif" },
   { name: "IBM Plex Sans", family: "'IBM Plex Sans', sans-serif" },
@@ -80,33 +88,33 @@ const GOOGLE_FONTS_MONO = [
 ];
 
 const DEFAULT_THEME = {
-  version: 4,
-  preset: "terracotta",
+  version: 5,
+  preset: "astra",
   dark: {
-    accent: "#D97757",
-    accent2: "#E5984B",
-    bg: "#141413",
-    bgElevated: "#1C1C1A",
-    surface: "#1C1C1A",
-    text: "#FAF9F5"
+    accent: "#539AF8",
+    accent2: "#A4CDFB",
+    bg: "#000000",
+    bgElevated: "#0B0B0C",
+    surface: "#111111",
+    text: "#FFFFFF"
   },
   light: {
-    accent: "#D97757",
-    accent2: "#E5984B",
-    bg: "#FAF9F5",
-    bgElevated: "#FFFFFF",
-    surface: "#FFFFFF",
-    text: "#141413"
+    accent: "#173E76",
+    accent2: "#2C67C5",
+    bg: "#FFFFFF",
+    bgElevated: "#F7F8FA",
+    surface: "#F5F6F8",
+    text: "#0A0A0A"
   },
   fonts: {
-    heading: "Space Grotesk",
-    body: "Space Grotesk",
+    heading: "Inter",
+    body: "Inter",
     mono: "JetBrains Mono"
   },
   pointer: {
     enabled: false,
     mode: "none",
-    color: "#D97757",
+    color: "#539AF8",
     radius: 180,
     intensity: 10
   }
@@ -154,7 +162,7 @@ function getStoredTheme() {
 }
 
 const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let isDarkTheme = (document.documentElement.getAttribute("data-theme") || getStoredTheme() || "light") === "dark";
+let isDarkTheme = (document.documentElement.getAttribute("data-theme") || getStoredTheme() || "dark") === "dark";
 
 function updateThemeColors() {
   isDarkTheme = document.documentElement.getAttribute("data-theme") === "dark";
@@ -164,7 +172,7 @@ function applyCustomTheme(themeData) {
   const currentTheme = themeData || (portfolioData && portfolioData.theme) || DEFAULT_THEME;
   if (!currentTheme) return;
 
-  const isDark = (document.documentElement.getAttribute("data-theme") || "light") === "dark";
+  const isDark = (document.documentElement.getAttribute("data-theme") || "dark") === "dark";
   const colors = (isDark ? currentTheme.dark : currentTheme.light) || {};
   const fonts = currentTheme.fonts || {};
   const root = document.documentElement;
@@ -179,11 +187,9 @@ function applyCustomTheme(themeData) {
   }
   if (colors.bg) {
     root.style.setProperty("--bg", colors.bg);
-    root.style.setProperty("--section-parchment", colors.bg);
   }
   if (colors.bgElevated) {
     root.style.setProperty("--bg-elevated", colors.bgElevated);
-    root.style.setProperty("--section-white", colors.bgElevated);
   }
   if (colors.surface) {
     root.style.setProperty("--surface", colors.surface);
@@ -215,6 +221,10 @@ function applyCustomTheme(themeData) {
 function applyTheme(theme, persist = false) {
   const html = document.documentElement;
   html.setAttribute("data-theme", theme);
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  if (colorSchemeMeta) {
+    colorSchemeMeta.setAttribute("content", theme);
+  }
   const themeLabel = document.getElementById("themeLabel");
   if (themeLabel) {
     themeLabel.textContent = theme === "light" ? "Light" : "Dark";
@@ -225,6 +235,9 @@ function applyTheme(theme, persist = false) {
     } catch (e) {}
   }
   applyCustomTheme();
+  if (typeof window.redrawGalaxyCanvas === "function") {
+    window.redrawGalaxyCanvas();
+  }
 }
 
 function toggleTheme() {
@@ -236,7 +249,7 @@ function toggleTheme() {
 if (window.matchMedia) {
   const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
   const handleSystemThemeChange = () => {
-    // Keep Parchment Light as default unless user explicitly toggled in this session
+    // Keep Astra Dark as default unless user explicitly toggled in this session
   };
   if (mediaQuery.addEventListener) {
     mediaQuery.addEventListener("change", handleSystemThemeChange);
@@ -245,7 +258,7 @@ if (window.matchMedia) {
   }
 }
 
-applyTheme(document.documentElement.getAttribute("data-theme") || getStoredTheme() || "light", false);
+applyTheme(document.documentElement.getAttribute("data-theme") || getStoredTheme() || "dark", false);
 
 // ===== SCROLL REVEALS & ACTIVE NAV OBSERVERS =====
 let revealObserver = null;
@@ -286,13 +299,18 @@ function initRevealObserver() {
 
 window.addEventListener("scroll", revealVisibleFallback, { passive: true });
 
-// Active nav indicator
+// Active nav & TOC indicator
 const navSections = document.querySelectorAll("main section[id]");
-const navLinks = document.querySelectorAll(".nav-links a");
+const navLinks = document.querySelectorAll(".nav-links a, .toc-nav a");
 let activeSectionId = "";
 
 const navObserver = new IntersectionObserver(
   (entries) => {
+    if (window.scrollY < 120) {
+      activeSectionId = "hero";
+      navLinks.forEach((link) => link.classList.remove("active"));
+      return;
+    }
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         const id = entry.target.id;
@@ -305,8 +323,15 @@ const navObserver = new IntersectionObserver(
       }
     });
   },
-  { rootMargin: "-30% 0px -60% 0px" }
+  { rootMargin: "-25% 0px -65% 0px" }
 );
+
+window.addEventListener("scroll", () => {
+  if (window.scrollY < 120 && activeSectionId !== "hero") {
+    activeSectionId = "hero";
+    navLinks.forEach((link) => link.classList.remove("active"));
+  }
+}, { passive: true });
 
 navSections.forEach((section) => navObserver.observe(section));
 
@@ -1004,7 +1029,7 @@ function sanitizePortfolioData(data) {
   let changed = false;
 
   if (data.theme && data.theme.preset && data.theme.preset !== "custom" && !THEME_PRESETS.some((p) => p.id === data.theme.preset)) {
-    data.theme.preset = "terracotta";
+    data.theme.preset = "astra";
     changed = true;
   }
 
@@ -1045,8 +1070,8 @@ async function initPortfolioData() {
     try {
       portfolioData = JSON.parse(localSaved);
       let overrideChanged = sanitizePortfolioData(portfolioData);
-      // Upgrade legacy v1/v2/v3 theme overrides to v4 Terracotta Studio while keeping user content edits
-      if (!portfolioData.theme || (portfolioData.theme.version || 0) < 4) {
+      // Upgrade legacy v1-v4 theme overrides to v5 Astra Space while keeping user content edits
+      if (!portfolioData.theme || (portfolioData.theme.version || 0) < 5) {
         portfolioData.theme = JSON.parse(JSON.stringify(DEFAULT_THEME));
         overrideChanged = true;
       }
@@ -1100,7 +1125,7 @@ async function initPortfolioData() {
       const data = await res.json();
       portfolioData = data;
       sanitizePortfolioData(portfolioData);
-      if (!portfolioData.theme || (portfolioData.theme.version || 0) < 4) {
+      if (!portfolioData.theme || (portfolioData.theme.version || 0) < 5) {
         portfolioData.theme = JSON.parse(JSON.stringify(DEFAULT_THEME));
       }
     }
@@ -1214,20 +1239,12 @@ function renderHero() {
   const h = portfolioData.hero;
   if (!h) return;
 
-  const eyebrowEl = document.querySelector(".hero-copy .eyebrow");
+  const eyebrowEl = document.querySelector("#hero .eyebrow");
   if (eyebrowEl && h.eyebrow) eyebrowEl.textContent = h.eyebrow;
 
   const titleEl = document.querySelector(".hero-copy h1");
   if (titleEl && h.title) {
-    const words = String(h.title).trim().split(/\s+/);
-    if (words.length >= 2) {
-      const splitIdx = words.length - 1;
-      const head = words.slice(0, splitIdx).map(escapeHtml).join(" ");
-      const tail = words.slice(splitIdx).map(escapeHtml).join(" ");
-      titleEl.innerHTML = `${head} <span class="hero-highlight-word">${tail}<svg class="brush-underline" viewBox="0 0 220 18" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12.5C45 5.5 142 3.5 217 9.5" stroke="#D97757" stroke-width="6.5" stroke-linecap="round"/></svg></span>`;
-    } else {
-      titleEl.textContent = h.title;
-    }
+    titleEl.textContent = h.title;
   }
 
   const descEl = document.querySelector(".hero-copy .hero-desc");
@@ -1247,7 +1264,7 @@ function renderHero() {
     signalStrip.innerHTML = h.signals.map((s) => `<span>${escapeHtml(s)}</span>`).join("");
   }
 
-  const profileStatus = document.querySelector(".profile-status");
+  const profileStatus = document.querySelector("#hero .profile-status");
   if (profileStatus && h.status) {
     profileStatus.innerHTML = `<span class="status-dot"></span>${escapeHtml(h.status)}`;
   }
@@ -2159,6 +2176,11 @@ function initScrollProgress() {
   const bar = document.getElementById("scrollProgressBar");
   if (!bar) return;
 
+  // Use native compositor CSS scroll-driven animation when supported
+  if (typeof CSS !== "undefined" && CSS.supports && CSS.supports("animation-timeline", "scroll()")) {
+    return;
+  }
+
   const update = () => {
     const doc = document.documentElement;
     const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
@@ -2172,176 +2194,576 @@ function initScrollProgress() {
 }
 
 // ==========================================================================
-// PRECISION PCB RETICLE CURSOR & MAGNETIC BUTTONS
+// GPU-ACCELERATED WEBGL + GLSL 3D SPIRAL GALAXY HERO
 // ==========================================================================
-function initKineticCursor() {
-  const cursor = document.getElementById("kineticCursor");
-  if (!cursor) return;
-  if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+function initInteractiveGalaxy() {
+  const stage = document.getElementById("heroGalaxyStage");
+  const canvas = document.getElementById("galaxyCanvas");
+  if (!stage || !canvas) return;
 
-  const ring = cursor.querySelector(".cursor-ring");
-  const dot = cursor.querySelector(".cursor-dot");
-  if (!ring || !dot) return;
-
-  const setCustomCursorActive = (active) => {
-    document.documentElement.classList.toggle("has-custom-cursor", active);
+  const glOpts = {
+    alpha: true,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    powerPreference: "high-performance",
+    preserveDrawingBuffer: true
   };
+  const gl = canvas.getContext("webgl", glOpts) || canvas.getContext("experimental-webgl", glOpts);
 
-  setCustomCursorActive(true);
-
-  let targetX = -100;
-  let targetY = -100;
-  let ringX = -100;
-  let ringY = -100;
-  let lastRingX = -100;
-  let lastRingY = -100;
-  let visible = false;
-
-  const interactiveSelector =
-    "a, button, .project-card, .course-card, .filter-pill, .pcb-tab, .layer-switch-btn, [role='button'], #footerCopyright";
-  const adminSelector = ".admin-pin-overlay, .admin-studio-overlay, .admin-submodal-overlay";
-
-  const onPointerMove = (e) => {
-    if (e.pointerType && e.pointerType !== "mouse") {
-      setCustomCursorActive(false);
-      visible = false;
-      cursor.classList.remove("is-visible", "is-hovering", "is-pressed", "is-zoom");
-      return;
-    }
-
-    const overAdmin = Boolean(e.target && e.target.closest && e.target.closest(adminSelector));
-    if (overAdmin) {
-      setCustomCursorActive(false);
-      visible = false;
-      cursor.classList.remove("is-visible", "is-hovering", "is-pressed", "is-zoom");
-      return;
-    }
-
-    setCustomCursorActive(true);
-    targetX = e.clientX;
-    targetY = e.clientY;
-    dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
-
-    if (!visible || prefersReducedMotion) {
-      ringX = targetX;
-      ringY = targetY;
-      lastRingX = ringX;
-      lastRingY = ringY;
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-    }
-
-    if (!visible) {
-      visible = true;
-      cursor.classList.add("is-visible");
-    }
-
-    const overInteractive = Boolean(e.target && e.target.closest && e.target.closest(interactiveSelector));
-    const overZoomImg = Boolean(e.target && e.target.closest && e.target.closest(".modal-main-img"));
-    cursor.classList.toggle("is-hovering", overInteractive);
-    cursor.classList.toggle("is-zoom", overZoomImg);
-  };
-
-  if (window.PointerEvent) {
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener(
-      "pointerdown",
-      (e) => {
-        if (e.pointerType && e.pointerType !== "mouse") return;
-        if (e.target && e.target.closest && e.target.closest(adminSelector)) return;
-        targetX = e.clientX;
-        targetY = e.clientY;
-        dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
-        if (!visible) {
-          ringX = targetX;
-          ringY = targetY;
-          lastRingX = ringX;
-          lastRingY = ringY;
-          ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-          visible = true;
-          cursor.classList.add("is-visible");
-        }
-        cursor.classList.add("is-pressed");
-      },
-      { passive: true }
-    );
-    window.addEventListener(
-      "pointerup",
-      () => {
-        cursor.classList.remove("is-pressed");
-      },
-      { passive: true }
-    );
-  } else {
-    window.addEventListener("mousemove", onPointerMove, { passive: true });
-    window.addEventListener("mousedown", () => cursor.classList.add("is-pressed"), { passive: true });
-    window.addEventListener("mouseup", () => cursor.classList.remove("is-pressed"), { passive: true });
+  if (!gl) {
+    init2dGalaxyFallback(stage, canvas);
+    return;
   }
 
-  document.addEventListener("mouseleave", () => {
-    visible = false;
-    cursor.classList.remove("is-visible", "is-pressed");
-  });
+  const vertSrc = `
+    precision highp float;
+    attribute float aRadius;
+    attribute float aAngle;
+    attribute float aHeight;
+    attribute float aSpeed;
+    attribute float aSize;
+    attribute float aAlpha;
+    attribute float aPhase;
+    attribute vec3 aColor;
+    attribute float aKind;
 
-  window.addEventListener("blur", () => {
-    visible = false;
-    cursor.classList.remove("is-visible", "is-pressed");
-  });
+    uniform float uTime;
+    uniform vec2 uResolution;
+    uniform float uDpr;
+    uniform float uPitch;
+    uniform float uYaw;
+    uniform float uFov;
+    uniform vec2 uPointer;
+    uniform float uPointerActive;
+    uniform float uIsLight;
+    uniform float uMaxPt;
+    uniform vec4 uRipples[4];
 
-  window.addEventListener(
-    "touchstart",
-    () => {
-      setCustomCursorActive(false);
-      visible = false;
-      cursor.classList.remove("is-visible", "is-hovering", "is-pressed", "is-zoom");
-    },
-    { passive: true }
-  );
+    varying vec3 vColor;
+    varying float vAlpha;
+    varying float vKind;
 
-  if (!prefersReducedMotion) {
-    const tick = () => {
-      if (visible && !document.hidden) {
-        ringX += (targetX - ringX) * 0.24;
-        ringY += (targetY - ringY) * 0.24;
-        if (Math.abs(ringX - lastRingX) > 0.05 || Math.abs(ringY - lastRingY) > 0.05) {
-          lastRingX = ringX;
-          lastRingY = ringY;
-          ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
+    void main() {
+      float sx = 0.0;
+      float sy = 0.0;
+      float persp = 1.0;
+      float boost = 1.0;
+
+      if (aKind > 0.5 && aKind < 1.5) {
+        // Distant background field stars (aRadius/aAngle store normalized screen coords 0..1)
+        sx = aRadius * uResolution.x;
+        sy = aAngle * uResolution.y;
+      } else {
+        float cx = uResolution.x * 0.5;
+        float cy = uResolution.y * 0.48;
+        float ang = aAngle + aSpeed * uTime;
+        float x3 = cos(ang) * aRadius;
+        float z3 = sin(ang) * aRadius;
+        float y3 = aHeight;
+
+        float cosY = cos(uYaw);
+        float sinY = sin(uYaw);
+        float cosP = cos(uPitch);
+        float sinP = sin(uPitch);
+
+        float x1 = x3 * cosY - z3 * sinY;
+        float z1 = x3 * sinY + z3 * cosY;
+        float y2 = y3 * cosP - z1 * sinP;
+        float z2 = y3 * sinP + z1 * cosP;
+
+        float depth = max(40.0, uFov + z2);
+        persp = uFov / depth;
+        sx = cx + x1 * persp;
+        sy = cy + y2 * persp;
+
+        if (aKind < 0.5 && uPointerActive > 0.5) {
+          vec2 d = vec2(sx - uPointer.x, sy - uPointer.y);
+          float distSq = dot(d, d);
+          float lensR = 148.0;
+          if (distSq < lensR * lensR && distSq > 1.0) {
+            float dist = sqrt(distSq);
+            float factor = 1.0 - dist / lensR;
+            float push = factor * factor * 16.0;
+            sx += (d.x / dist) * push;
+            sy += (d.y / dist) * push;
+            boost += factor * 0.75;
+          }
+        }
+
+        if (aKind < 0.5) {
+          for (int i = 0; i < 4; i++) {
+            vec4 rp = uRipples[i];
+            if (rp.w > 0.01) {
+              vec2 rd = vec2(sx - rp.x, sy - rp.y);
+              float rDist = length(rd);
+              float band = abs(rDist - rp.z);
+              if (band < 54.0 && rDist > 1.0) {
+                float wave = (1.0 - band / 54.0) * rp.w;
+                sx += (rd.x / rDist) * wave * 14.0;
+                sy += (rd.y / rDist) * wave * 14.0;
+                boost += wave * 1.15;
+              }
+            }
+          }
         }
       }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+
+      float ndcX = (sx / uResolution.x) * 2.0 - 1.0;
+      float ndcY = 1.0 - (sy / uResolution.y) * 2.0;
+      gl_Position = vec4(ndcX, ndcY, 0.0, 1.0);
+
+      float twinkle = 0.78 + 0.22 * sin(uTime * (0.9 + mod(aPhase, 1.5)) + aPhase);
+      if (aKind > 1.5) twinkle = 0.92 + 0.08 * sin(uTime * 1.3 + aPhase);
+
+      float pt = aSize * persp * uDpr * (1.0 + (boost - 1.0) * 0.35);
+      if (aKind > 2.5) {
+        pt = aSize * uDpr * (0.94 + 0.06 * sin(uTime * 1.4));
+      }
+      gl_PointSize = clamp(pt, 1.2, uMaxPt);
+
+      // Soft bottom/top edge fade so display text & header remain razor-sharp
+      float bottomFade = 1.0 - smoothstep(uResolution.y * 0.74, uResolution.y * 0.98, sy);
+      float topFade = smoothstep(0.0, uResolution.y * 0.08, sy);
+      float edgeFade = bottomFade * topFade;
+
+      if (uIsLight > 0.5) {
+        vec3 deepBlue = vec3(0.09, 0.24, 0.46);
+        vec3 midBlue = vec3(0.17, 0.40, 0.77);
+        float lum = dot(aColor, vec3(0.299, 0.587, 0.114));
+        vColor = mix(midBlue, deepBlue, clamp(lum, 0.0, 1.0));
+        float lightScale = aKind > 1.5 ? 0.42 : 0.72;
+        vAlpha = clamp(aAlpha * twinkle * boost * edgeFade * lightScale, 0.0, 1.0);
+      } else {
+        vColor = aColor;
+        vAlpha = clamp(aAlpha * twinkle * boost * edgeFade, 0.0, 1.0);
+      }
+      vKind = aKind;
+    }
+  `;
+
+  const fragSrc = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+
+    varying vec3 vColor;
+    varying float vAlpha;
+    varying float vKind;
+
+    void main() {
+      vec2 uv = gl_PointCoord - 0.5;
+      float d = length(uv) * 2.0;
+      if (d > 1.0) discard;
+
+      float intensity = 0.0;
+      if (vKind > 2.5) {
+        // Galactic core starburst + soft 4-point diffraction spikes
+        float core = exp(-d * d * 22.0);
+        float halo = exp(-d * d * 4.5) * 0.55;
+        float hSpike = exp(-abs(uv.y) * 44.0) * exp(-abs(uv.x) * 4.2) * 0.75;
+        float vSpike = exp(-abs(uv.x) * 44.0) * exp(-abs(uv.y) * 5.0) * 0.65;
+        intensity = clamp(core + halo + hSpike + vSpike, 0.0, 1.0);
+      } else if (vKind > 1.5) {
+        // Volumetric nebula cloud puff
+        intensity = pow(max(0.0, 1.0 - d), 2.35);
+      } else {
+        // Anti-aliased star Airy disk
+        float airy = exp(-d * d * 7.5);
+        float pin = exp(-d * d * 24.0) * 0.75;
+        intensity = clamp(airy * 0.72 + pin, 0.0, 1.0);
+      }
+
+      gl_FragColor = vec4(vColor, vAlpha * intensity);
+    }
+  `;
+
+  const compileShader = (type, src) => {
+    const sh = gl.createShader(type);
+    if (!sh) return null;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.warn("Galaxy shader compile failed:", gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  };
+
+  const vs = compileShader(gl.VERTEX_SHADER, vertSrc);
+  const fs = compileShader(gl.FRAGMENT_SHADER, fragSrc);
+  const program = gl.createProgram();
+  if (!vs || !fs || !program) {
+    init2dGalaxyFallback(stage, canvas);
+    return;
   }
-}
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.warn("Galaxy program link failed:", gl.getProgramInfoLog(program));
+    init2dGalaxyFallback(stage, canvas);
+    return;
+  }
+  gl.useProgram(program);
 
-function initMagneticElements() {
-  if (prefersReducedMotion) return;
-  if (!window.matchMedia || !window.matchMedia("(pointer: fine)").matches) return;
+  const ptRange = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);
+  const maxPointSize = ptRange && ptRange[1] ? Math.min(260, ptRange[1]) : 64;
 
-  document.querySelectorAll(".magnetic").forEach((el) => {
-    el.addEventListener("mousemove", (e) => {
-      const rect = el.getBoundingClientRect();
-      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.24;
-      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.24;
-      el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-    });
-    el.addEventListener("mouseleave", () => {
-      el.style.transform = "";
+  const vbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+
+  const STRIDE = 11 * 4;
+  const bindAttr = (name, size, offsetFloats) => {
+    const loc = gl.getAttribLocation(program, name);
+    if (loc >= 0) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, STRIDE, offsetFloats * 4);
+    }
+  };
+  bindAttr("aRadius", 1, 0);
+  bindAttr("aAngle", 1, 1);
+  bindAttr("aHeight", 1, 2);
+  bindAttr("aSpeed", 1, 3);
+  bindAttr("aSize", 1, 4);
+  bindAttr("aAlpha", 1, 5);
+  bindAttr("aPhase", 1, 6);
+  bindAttr("aColor", 3, 7);
+  bindAttr("aKind", 1, 10);
+
+  const uTime = gl.getUniformLocation(program, "uTime");
+  const uResolution = gl.getUniformLocation(program, "uResolution");
+  const uDpr = gl.getUniformLocation(program, "uDpr");
+  const uPitch = gl.getUniformLocation(program, "uPitch");
+  const uYaw = gl.getUniformLocation(program, "uYaw");
+  const uFov = gl.getUniformLocation(program, "uFov");
+  const uPointer = gl.getUniformLocation(program, "uPointer");
+  const uPointerActive = gl.getUniformLocation(program, "uPointerActive");
+  const uIsLight = gl.getUniformLocation(program, "uIsLight");
+  const uMaxPt = gl.getUniformLocation(program, "uMaxPt");
+  const uRipples = [
+    gl.getUniformLocation(program, "uRipples[0]"),
+    gl.getUniformLocation(program, "uRipples[1]"),
+    gl.getUniformLocation(program, "uRipples[2]"),
+    gl.getUniformLocation(program, "uRipples[3]")
+  ];
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let vertexCount = 0;
+  const ripples = [];
+
+  const basePitch = 1.02;
+  const baseYaw = -0.14;
+  let pitch = basePitch;
+  let yaw = baseYaw;
+  let targetPitch = basePitch;
+  let targetYaw = baseYaw;
+  let pointerX = -9999;
+  let pointerY = -9999;
+  let pointerActive = 0;
+  let isVisible = true;
+  let rafId = null;
+  let simTime = 0;
+  let lastNow = performance.now();
+
+  let seed = 4219;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  const randGauss = () => {
+    const u1 = Math.max(1e-6, rand());
+    const u2 = rand();
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  };
+
+  function buildBuffer(w, h) {
+    seed = 4219;
+    const isMobile = w < 640;
+    const starCount = isMobile ? 6000 : 14000;
+    const puffCount = isMobile ? 16 : 24;
+    const bgCount = isMobile ? 90 : 200;
+    const coreCount = 2;
+    vertexCount = starCount + puffCount + bgCount + coreCount;
+
+    const data = new Float32Array(vertexCount * 11);
+    const galaxyRadius = Math.max(220, Math.min(w * 0.45, h * 0.84));
+    const arms = 3;
+    const spiralTwist = 4.75;
+
+    const coreColors = [
+      [1.0, 1.0, 1.0],
+      [1.0, 0.953, 0.863],
+      [0.961, 0.788, 0.608]
+    ];
+    const armColors = [
+      [0.91, 0.953, 0.996],
+      [0.643, 0.804, 0.984],
+      [0.325, 0.604, 0.973],
+      [0.173, 0.404, 0.773],
+      [0.388, 0.4, 0.945]
+    ];
+
+    let ptr = 0;
+    const pushVertex = (r, ang, y, spd, sz, alp, ph, col, kind) => {
+      data[ptr++] = r;
+      data[ptr++] = ang;
+      data[ptr++] = y;
+      data[ptr++] = spd;
+      data[ptr++] = sz;
+      data[ptr++] = alp;
+      data[ptr++] = ph;
+      data[ptr++] = col[0];
+      data[ptr++] = col[1];
+      data[ptr++] = col[2];
+      data[ptr++] = kind;
+    };
+
+    // 1. Volumetric nebula clouds along arms (drawn first)
+    for (let i = 0; i < puffCount; i++) {
+      const armIdx = i % arms;
+      const rNorm = 0.16 + (i / puffCount) * 0.66;
+      const ang = (armIdx * Math.PI * 2) / arms + rNorm * spiralTwist + (rand() - 0.5) * 0.24;
+      const col = rNorm < 0.34 ? [0.643, 0.804, 0.984] : [0.22, 0.46, 0.85];
+      pushVertex(
+        rNorm * galaxyRadius,
+        ang,
+        (rand() - 0.5) * galaxyRadius * 0.025,
+        0.048 / (0.24 + rNorm),
+        galaxyRadius * (0.28 + rand() * 0.16),
+        0.085,
+        rand() * Math.PI * 2,
+        col,
+        2.0
+      );
+    }
+
+    // 2. Distant background sky stars
+    for (let i = 0; i < bgCount; i++) {
+      pushVertex(
+        rand(),
+        rand(),
+        0,
+        0,
+        1.4 + Math.pow(rand(), 2.4) * 2.6,
+        0.2 + rand() * 0.5,
+        rand() * Math.PI * 2,
+        [0.86, 0.92, 1.0],
+        1.0
+      );
+    }
+
+    // 3. 14,000 / 6,000 3D Spiral Galaxy stars
+    for (let i = 0; i < starCount; i++) {
+      const isBulge = i < starCount * 0.18;
+      let rNorm;
+      let ang;
+      let yOff;
+      let col;
+
+      if (isBulge) {
+        rNorm = Math.pow(rand(), 1.9) * 0.28;
+        ang = rand() * Math.PI * 2;
+        yOff = randGauss() * 0.046 * (1 - rNorm * 1.4);
+        col = coreColors[i % coreColors.length];
+      } else {
+        const armIdx = i % arms;
+        rNorm = 0.06 + Math.pow(rand(), 1.1) * 0.94;
+        const armBase = (armIdx * Math.PI * 2) / arms;
+        const spread = (0.13 + rNorm * 0.34) * randGauss();
+        ang = armBase + rNorm * spiralTwist + spread;
+        yOff = randGauss() * (0.026 * (1 - rNorm * 0.55));
+        if (rNorm < 0.24 && rand() < 0.42) {
+          col = coreColors[i % coreColors.length];
+        } else {
+          const cIdx = Math.min(armColors.length - 1, Math.floor(Math.pow(rand(), 1.12) * armColors.length));
+          col = armColors[cIdx];
+        }
+      }
+
+      const r = rNorm * galaxyRadius;
+      const spd = (0.052 / (0.24 + rNorm)) * (0.85 + rand() * 0.3);
+      const sz = (1.6 + Math.pow(rand(), 2.3) * 4.4) * (isBulge ? 1.15 : 1);
+      const alp = (0.25 + rand() * 0.7) * (1 - rNorm * 0.36);
+      pushVertex(r, ang, yOff * galaxyRadius, spd, sz, alp, rand() * Math.PI * 2, col, 0.0);
+    }
+
+    // 4. Galactic core starburst flare sprites
+    pushVertex(0, 0, 0, 0, galaxyRadius * 0.42, 0.92, 0, [0.91, 0.953, 0.996], 3.0);
+    pushVertex(0, 0, 0, 0, galaxyRadius * 0.22, 0.95, 1.5, [1.0, 1.0, 1.0], 3.0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  }
+
+  function resize() {
+    const rect = stage.getBoundingClientRect();
+    width = Math.max(1, Math.floor(rect.width));
+    height = Math.max(1, Math.floor(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    buildBuffer(width, height);
+    draw(0);
+  }
+
+  function draw(dt) {
+    if (!width || !height) return;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+
+    if (!prefersReducedMotion && dt > 0) {
+      simTime += dt;
+      const damp = 1 - Math.exp(-6.5 * dt);
+      pitch += (targetPitch - pitch) * damp;
+      yaw += (targetYaw - yaw) * damp;
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.radius += dt * Math.max(280, width * 0.42);
+        rp.alpha = Math.max(0, 1 - rp.radius / rp.maxRadius);
+        if (rp.alpha <= 0.01) ripples.splice(i, 1);
+      }
+    }
+
+    gl.enable(gl.BLEND);
+    if (isLight) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    } else {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    }
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    gl.uniform1f(uTime, prefersReducedMotion ? 0 : simTime);
+    gl.uniform2f(uResolution, width, height);
+    gl.uniform1f(uDpr, dpr);
+    gl.uniform1f(uPitch, pitch);
+    gl.uniform1f(uYaw, yaw);
+    gl.uniform1f(uFov, Math.max(width, height) * 0.96);
+    gl.uniform2f(uPointer, pointerX, pointerY);
+    gl.uniform1f(uPointerActive, pointerActive);
+    gl.uniform1f(uIsLight, isLight ? 1.0 : 0.0);
+    gl.uniform1f(uMaxPt, maxPointSize);
+
+    for (let i = 0; i < 4; i++) {
+      const rp = ripples[i];
+      if (rp) {
+        gl.uniform4f(uRipples[i], rp.x, rp.y, rp.radius, rp.alpha);
+      } else {
+        gl.uniform4f(uRipples[i], 0, 0, 0, 0);
+      }
+    }
+
+    gl.drawArrays(gl.POINTS, 0, vertexCount);
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) * 0.001));
+    lastNow = now;
+
+    if (isVisible && !document.hidden && !prefersReducedMotion) {
+      draw(dt);
+    }
+    if (isVisible && !prefersReducedMotion) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      rafId = null;
+    }
+  }
+
+  function startLoop() {
+    if (prefersReducedMotion || rafId !== null || !isVisible) return;
+    lastNow = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  stage.addEventListener("pointermove", (e) => {
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    pointerX = e.clientX - rect.left;
+    pointerY = e.clientY - rect.top;
+    pointerActive = 1;
+    const xRel = pointerX / rect.width - 0.5;
+    const yRel = pointerY / rect.height - 0.5;
+    targetYaw = baseYaw + xRel * 0.48;
+    targetPitch = basePitch - yRel * 0.34;
+  }, { passive: true });
+
+  stage.addEventListener("pointerleave", () => {
+    pointerActive = 0;
+    targetPitch = basePitch;
+    targetYaw = baseYaw;
+  });
+
+  stage.addEventListener("click", (e) => {
+    if (prefersReducedMotion) return;
+    const rect = stage.getBoundingClientRect();
+    if (ripples.length >= 4) ripples.shift();
+    ripples.push({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      radius: 4,
+      maxRadius: Math.max(width, height) * 0.58,
+      alpha: 1
     });
   });
+
+  if (typeof IntersectionObserver !== "undefined") {
+    new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) startLoop();
+      });
+    }, { threshold: 0.01 }).observe(stage);
+  }
+
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(resize).observe(stage);
+  }
+  window.addEventListener("resize", resize, { passive: true });
+  window.redrawGalaxyCanvas = () => draw(0);
+
+  resize();
+  startLoop();
 }
 
-// ==========================================================================
-// CURSOR-TRACKING SPOTLIGHT BORDER CARDS
-// ==========================================================================
-function initSpotlightCards() {
-  document.addEventListener("pointermove", (e) => {
-    const card = e.target && e.target.closest ? e.target.closest(".spotlight-card") : null;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
-    card.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
-  }, { passive: true });
+function init2dGalaxyFallback(stage, canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  const drawStatic = () => {
+    const rect = stage.getBoundingClientRect();
+    width = Math.max(1, Math.floor(rect.width));
+    height = Math.max(1, Math.floor(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const cx = width * 0.5;
+    const cy = height * 0.48;
+    const r = Math.min(width, height) * 0.42;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, isLight ? "rgba(23, 62, 118, 0.35)" : "rgba(232, 243, 254, 0.85)");
+    g.addColorStop(0.45, isLight ? "rgba(44, 103, 197, 0.12)" : "rgba(83, 154, 248, 0.22)");
+    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  window.addEventListener("resize", drawStatic, { passive: true });
+  window.redrawGalaxyCanvas = drawStatic;
+  drawStatic();
 }
 
 // ==========================================================================
@@ -2449,23 +2871,26 @@ function initHeroPcbShowcase() {
     openProjectModal(activeProjectId);
   });
 
-  stage.addEventListener("mousemove", (e) => {
-    const rect = stage.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const xRel = (e.clientX - rect.left) / rect.width - 0.5;
-    const yRel = (e.clientY - rect.top) / rect.height - 0.5;
-    const rotY = (xRel * 13).toFixed(2);
-    const rotX = (-yRel * 11).toFixed(2);
-    pcbImg.style.transform = `perspective(820px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.04)`;
-  });
+  if (!prefersReducedMotion) {
+    stage.addEventListener("mousemove", (e) => {
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const xRel = (e.clientX - rect.left) / rect.width - 0.5;
+      const yRel = (e.clientY - rect.top) / rect.height - 0.5;
+      const rotY = (xRel * 5).toFixed(2);
+      const rotX = (-yRel * 4).toFixed(2);
+      pcbImg.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.015)`;
+    });
 
-  stage.addEventListener("mouseleave", () => {
-    pcbImg.style.transform = "";
-  });
+    stage.addEventListener("mouseleave", () => {
+      pcbImg.style.transform = "";
+    });
+  }
 }
 
 // Initialize on load
 function bootPortfolio() {
+  initInteractiveGalaxy();
   initPortfolioData();
   initAdminTriggers();
   initScrollProgress();

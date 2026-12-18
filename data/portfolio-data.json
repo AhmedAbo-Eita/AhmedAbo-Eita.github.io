@@ -921,33 +921,33 @@
     }
   ],
   "theme": {
-    "version": 4,
-    "preset": "terracotta",
+    "version": 5,
+    "preset": "astra",
     "dark": {
-      "accent": "#D97757",
-      "accent2": "#E5984B",
-      "bg": "#141413",
-      "bgElevated": "#1C1C1A",
-      "surface": "#1C1C1A",
-      "text": "#FAF9F5"
+      "accent": "#539AF8",
+      "accent2": "#A4CDFB",
+      "bg": "#000000",
+      "bgElevated": "#0B0B0C",
+      "surface": "#111111",
+      "text": "#FFFFFF"
     },
     "light": {
-      "accent": "#D97757",
-      "accent2": "#E5984B",
-      "bg": "#FAF9F5",
-      "bgElevated": "#FFFFFF",
-      "surface": "#FFFFFF",
-      "text": "#141413"
+      "accent": "#173E76",
+      "accent2": "#2C67C5",
+      "bg": "#FFFFFF",
+      "bgElevated": "#F7F8FA",
+      "surface": "#F5F6F8",
+      "text": "#0A0A0A"
     },
     "fonts": {
-      "heading": "Space Grotesk",
-      "body": "Space Grotesk",
+      "heading": "Inter",
+      "body": "Inter",
       "mono": "JetBrains Mono"
     },
     "pointer": {
       "enabled": false,
       "mode": "none",
-      "color": "#D97757",
+      "color": "#539AF8",
       "radius": 180,
       "intensity": 10
     }

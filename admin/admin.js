@@ -881,7 +881,7 @@ function renderAdminThemeTab() {
   const currentTheme = (portfolioData && portfolioData.theme) || (DEFAULT_PORTFOLIO_DATA && DEFAULT_PORTFOLIO_DATA.theme) || DEFAULT_THEME;
   const currentPreset = (THEME_PRESETS.some((p) => p.id === currentTheme.preset) || currentTheme.preset === "custom")
     ? currentTheme.preset
-    : "terracotta";
+    : "astra";
   const dark = currentTheme.dark || DEFAULT_THEME.dark;
   const light = currentTheme.light || DEFAULT_THEME.light;
   const fonts = currentTheme.fonts || DEFAULT_THEME.fonts;
@@ -1347,13 +1347,13 @@ function renderAdminThemeTab() {
   const resetBtn = document.getElementById("adminResetThemeBtn");
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
-      if (confirm("Reset theme, colors and typography back to Terracotta Studio default?")) {
+      if (confirm("Reset theme, colors and typography back to Astra Space default?")) {
         portfolioData.theme = JSON.parse(JSON.stringify(DEFAULT_THEME));
         savePortfolioDataLocally();
         applyCustomTheme();
         renderAll();
         renderAdminThemeTab();
-        showToast("Theme reset to default Terracotta Studio.");
+        showToast("Theme reset to default Astra Space.");
       }
     });
   }
